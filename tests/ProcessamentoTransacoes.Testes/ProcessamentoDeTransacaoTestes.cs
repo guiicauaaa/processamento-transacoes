@@ -160,4 +160,20 @@ public class ProcessamentoDeTransacaoTestes : TestesDoService
         Assert.Equal("M003", resposta.CodigoDoEstabelecimento);
         Assert.Equal(1169, resposta.ValorLiquido);
     }
+
+    [Fact]
+    public async Task Com_mais_de_um_problema_vale_a_ordem_dado_invalido_nsu_repetido_estabelecimento()
+    {
+        await ProcessarAsync(Requisicao(nsu: "NSU-0001"));
+
+        // NSU repetido, estabelecimento que não existe e bandeira fora da lista: o dado inválido vem primeiro.
+        await Assert.ThrowsAsync<DadosInvalidosException>(() => ProcessarAsync(
+            Requisicao(nsu: "NSU-0001", estabelecimento: "M999", bandeira: "Amex")));
+
+        // NSU repetido e estabelecimento que não existe: o NSU repetido vem primeiro.
+        await Assert.ThrowsAsync<NsuDuplicadoException>(() => ProcessarAsync(
+            Requisicao(nsu: "NSU-0001", estabelecimento: "M999")));
+
+        Assert.Single(Transacoes.Gravadas);
+    }
 }
