@@ -121,4 +121,43 @@ public class ProcessamentoDeTransacaoTestes : TestesDoService
         Assert.Equal("O campo brand deve ser um destes valores: Visa, Mastercard, Elo.", erro.Message);
         Assert.Empty(Transacoes.Gravadas);
     }
+
+    [Theory]
+    [InlineData("CREDITO", "VISA", "credito", "Visa")]
+    [InlineData("Debito", "elo", "debito", "Elo")]
+    [InlineData(" debito ", " mastercard ", "debito", "Mastercard")]
+    public async Task Forma_de_pagamento_e_bandeira_valem_em_qualquer_caixa_e_sao_gravadas_na_grafia_do_cadastro(
+        string formaInformada, string bandeiraInformada, string formaGravada, string bandeiraGravada)
+    {
+        TransacaoResponse resposta = await ProcessarAsync(Requisicao(
+            formaDePagamento: formaInformada, bandeira: bandeiraInformada));
+
+        Assert.Equal(formaGravada, resposta.FormaDePagamento);
+        Assert.Equal(bandeiraGravada, resposta.Bandeira);
+
+        TransacaoProcessada gravada = Assert.Single(Transacoes.Gravadas);
+        Assert.Equal(formaGravada, gravada.FormaDePagamento);
+        Assert.Equal(bandeiraGravada, gravada.Bandeira);
+    }
+
+    [Fact]
+    public async Task Espacos_nas_pontas_do_nsu_e_do_codigo_do_estabelecimento_sao_descartados()
+    {
+        TransacaoResponse resposta = await ProcessarAsync(Requisicao(nsu: "  NSU-0001  ", estabelecimento: " M003 "));
+
+        Assert.Equal("NSU-0001", resposta.Nsu);
+        Assert.Equal("M003", resposta.CodigoDoEstabelecimento);
+        Assert.Equal(1169, resposta.ValorLiquido);
+    }
+
+    [Fact]
+    public async Task Codigo_do_estabelecimento_e_gravado_como_esta_no_cadastro()
+    {
+        // O banco não diferencia maiúsculas de minúsculas, então "m003" encontra o M003.
+        // O que vai para a transação é a grafia do cadastro.
+        TransacaoResponse resposta = await ProcessarAsync(Requisicao(estabelecimento: "m003"));
+
+        Assert.Equal("M003", resposta.CodigoDoEstabelecimento);
+        Assert.Equal(1169, resposta.ValorLiquido);
+    }
 }
