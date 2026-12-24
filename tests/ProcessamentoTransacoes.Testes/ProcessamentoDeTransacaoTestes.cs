@@ -48,4 +48,37 @@ public class ProcessamentoDeTransacaoTestes : TestesDoService
         Assert.Equal(resposta.Antecipada, gravada.Antecipada);
         Assert.Equal(resposta.ProcessadaEm, gravada.ProcessadaEm);
     }
+
+    [Fact]
+    public async Task Nsu_repetido_e_recusado_e_o_registro_original_fica_intacto()
+    {
+        await ProcessarAsync(Requisicao(nsu: "NSU-0001", estabelecimento: "M003", valor: 1180));
+
+        // Segundo pedido com o mesmo NSU e todo o resto diferente.
+        NsuDuplicadoException erro = await Assert.ThrowsAsync<NsuDuplicadoException>(() => ProcessarAsync(
+            Requisicao(nsu: "NSU-0001", estabelecimento: "M001", formaDePagamento: "credito", valor: 5000)));
+
+        Assert.Contains("NSU-0001", erro.Message);
+
+        TransacaoProcessada gravada = Assert.Single(Transacoes.Gravadas);
+        Assert.Equal("M003", gravada.CodigoDoEstabelecimento);
+        Assert.Equal("debito", gravada.FormaDePagamento);
+        Assert.Equal(1180, gravada.ValorOriginal);
+        Assert.Equal(1169, gravada.ValorLiquido);
+    }
+
+    [Fact]
+    public async Task Nsu_repetido_em_pedidos_simultaneos_e_recusado_na_gravacao()
+    {
+        // Os dois pedidos passam pela consulta de NSU. Quem segura o segundo é a regra de NSU único do banco,
+        // e o Service responde do mesmo jeito: NSU duplicado.
+        Transacoes.ConsultaNaoEnxergaOQueFoiGravado = true;
+        await ProcessarAsync(Requisicao(nsu: "NSU-0001", valor: 1180));
+
+        await Assert.ThrowsAsync<NsuDuplicadoException>(() => ProcessarAsync(
+            Requisicao(nsu: "NSU-0001", valor: 5000)));
+
+        TransacaoProcessada gravada = Assert.Single(Transacoes.Gravadas);
+        Assert.Equal(1180, gravada.ValorOriginal);
+    }
 }
