@@ -1,5 +1,7 @@
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using ProcessamentoTransacoes.Api.Dados;
+using ProcessamentoTransacoes.Api.Entidades;
 
 namespace ProcessamentoTransacoes.Api.Repositories;
 
@@ -15,5 +17,30 @@ public class TransacaoRepository : ITransacaoRepository
     public async Task<bool> ExisteNsuAsync(string nsu, CancellationToken cancelamento)
     {
         return await _contexto.TransacoesProcessadas.AnyAsync(t => t.Nsu == nsu, cancelamento);
+    }
+
+    public async Task<bool> TentarAdicionarAsync(TransacaoProcessada transacao, CancellationToken cancelamento)
+    {
+        _contexto.TransacoesProcessadas.Add(transacao);
+
+        try
+        {
+            await _contexto.SaveChangesAsync(cancelamento);
+            return true;
+        }
+        catch (DbUpdateException erro) when (EhChaveDuplicada(erro))
+        {
+            // A constraint UQ_ProcTrans_Nsu recusou a linha: já existe transação com este NSU.
+            // A entidade sai do contexto para não ser enviada de novo em um próximo SaveChanges.
+            _contexto.Entry(transacao).State = EntityState.Detached;
+            return false;
+        }
+    }
+
+    private static bool EhChaveDuplicada(DbUpdateException erro)
+    {
+        // Números de erro do SQL Server: 2627 = violação de constraint UNIQUE; 2601 = de índice único.
+        // Qualquer outro erro do banco continua subindo como exceção.
+        return erro.InnerException is SqlException { Number: 2627 or 2601 };
     }
 }

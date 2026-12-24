@@ -1,3 +1,5 @@
+using ProcessamentoTransacoes.Api.Entidades;
+
 namespace ProcessamentoTransacoes.Api.Repositories;
 
 /// <summary>
@@ -7,4 +9,10 @@ public interface ITransacaoRepository
 {
     /// <summary>Diz se já existe uma transação gravada com este NSU.</summary>
     Task<bool> ExisteNsuAsync(string nsu, CancellationToken cancelamento);
+
+    /// <summary>
+    /// Grava a transação. Devolve <c>false</c>, sem gravar, quando o banco recusa a linha porque o NSU
+    /// já existe. É a proteção para dois pedidos com o mesmo NSU que chegam ao mesmo tempo.
+    /// </summary>
+    Task<bool> TentarAdicionarAsync(TransacaoProcessada transacao, CancellationToken cancelamento);
 }
