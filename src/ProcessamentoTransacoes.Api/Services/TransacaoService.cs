@@ -55,7 +55,7 @@ public class TransacaoService : ITransacaoService
             Nsu = nsu,
             // O código é gravado como está no cadastro, não como foi digitado (por exemplo, "m001").
             CodigoDoEstabelecimento = estabelecimento.Codigo,
-            DataDoPagamento = requisicao.DataDoPagamento!.Value,
+            DataDoPagamento = ParaUtc(requisicao.DataDoPagamento!.Value),
             FormaDePagamento = formaDePagamento,
             Bandeira = bandeira,
             ValorOriginal = valor,
@@ -87,6 +87,19 @@ public class TransacaoService : ITransacaoService
         }
 
         return aceito;
+    }
+
+    // A coluna do banco não guarda fuso, então a data do pagamento é sempre gravada em UTC.
+    private static DateTime ParaUtc(DateTime data)
+    {
+        // Data com deslocamento no JSON (por exemplo, -03:00) chega como hora local da máquina: é convertida.
+        if (data.Kind == DateTimeKind.Local)
+        {
+            return data.ToUniversalTime();
+        }
+
+        // Data com "Z" já está em UTC. Data sem fuso é tratada como UTC, sem mudar a hora.
+        return DateTime.SpecifyKind(data, DateTimeKind.Utc);
     }
 
     private static int CalcularValorLiquido(int valor, decimal? taxa, decimal taxaDeAntecipacao)
