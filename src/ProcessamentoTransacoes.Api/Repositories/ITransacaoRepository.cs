@@ -15,4 +15,11 @@ public interface ITransacaoRepository
     /// já existe. É a proteção para dois pedidos com o mesmo NSU que chegam ao mesmo tempo.
     /// </summary>
     Task<bool> TentarAdicionarAsync(TransacaoProcessada transacao, CancellationToken cancelamento);
+
+    /// <summary>
+    /// Lista as transações na ordem em que foram gravadas. Um filtro nulo não é aplicado;
+    /// com os dois nulos, devolve todas.
+    /// </summary>
+    Task<List<TransacaoProcessada>> ListarAsync(
+        string? codigoDoEstabelecimento, string? nsu, CancellationToken cancelamento);
 }

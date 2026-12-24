@@ -37,6 +37,25 @@ public class TransacaoRepository : ITransacaoRepository
         }
     }
 
+    public async Task<List<TransacaoProcessada>> ListarAsync(
+        string? codigoDoEstabelecimento, string? nsu, CancellationToken cancelamento)
+    {
+        // AsNoTracking: a listagem só lê. Os filtros entram na consulta apenas quando foram informados.
+        IQueryable<TransacaoProcessada> consulta = _contexto.TransacoesProcessadas.AsNoTracking();
+
+        if (codigoDoEstabelecimento is not null)
+        {
+            consulta = consulta.Where(t => t.CodigoDoEstabelecimento == codigoDoEstabelecimento);
+        }
+
+        if (nsu is not null)
+        {
+            consulta = consulta.Where(t => t.Nsu == nsu);
+        }
+
+        return await consulta.OrderBy(t => t.Id).ToListAsync(cancelamento);
+    }
+
     private static bool EhChaveDuplicada(DbUpdateException erro)
     {
         // Números de erro do SQL Server: 2627 = violação de constraint UNIQUE; 2601 = de índice único.
