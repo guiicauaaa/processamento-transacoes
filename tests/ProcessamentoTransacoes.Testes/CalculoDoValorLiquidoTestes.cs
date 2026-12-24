@@ -173,4 +173,19 @@ public class CalculoDoValorLiquidoTestes : TestesDoService
         // 1181 - (1181 * 1,05) = -59,05, e o arredondamento para cima de -59,05 é -59.
         Assert.Equal(-59, resposta.ValorLiquido);
     }
+
+    [Fact]
+    public async Task Conta_em_decimal_e_exata_onde_o_double_erraria()
+    {
+        // 35% de taxa mais 4% de antecipação sobre 100 centavos: o valor líquido exato é 61.
+        // Em double, 0,35 + 0,04 não dá exatamente 0,39. A conta sairia 61,00000000000001 e o arredondamento
+        // para cima levaria a 62. Com as taxas pequenas do seed o double acerta; o decimal acerta sempre.
+        Estabelecimentos.AdicionarEstabelecimento("T004", taxaDeAntecipacao: 0.0400m);
+        Estabelecimentos.AdicionarTaxa("T004", "credito", "Visa", 0.3500m);
+
+        TransacaoResponse resposta = await ProcessarAsync(Requisicao(
+            estabelecimento: "T004", formaDePagamento: "credito", valor: 100, antecipada: true));
+
+        Assert.Equal(61, resposta.ValorLiquido);
+    }
 }
