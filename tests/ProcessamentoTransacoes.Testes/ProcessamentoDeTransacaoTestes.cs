@@ -92,4 +92,33 @@ public class ProcessamentoDeTransacaoTestes : TestesDoService
         Assert.Contains("M999", erro.Message);
         Assert.Empty(Transacoes.Gravadas);
     }
+
+    [Theory]
+    [InlineData("pix")]
+    [InlineData("credit")]
+    [InlineData("crédito")] // com acento não é o valor do enunciado
+    public async Task Forma_de_pagamento_fora_da_lista_e_recusada_com_os_valores_aceitos_na_mensagem(
+        string formaDePagamento)
+    {
+        DadosInvalidosException erro = await Assert.ThrowsAsync<DadosInvalidosException>(() => ProcessarAsync(
+            Requisicao(formaDePagamento: formaDePagamento)));
+
+        Assert.Equal("paymentMethod", erro.Campo);
+        Assert.Equal("O campo paymentMethod deve ser um destes valores: credito, debito.", erro.Message);
+        Assert.Empty(Transacoes.Gravadas);
+    }
+
+    [Theory]
+    [InlineData("Amex")]
+    [InlineData("Hipercard")]
+    [InlineData("Visa Electron")]
+    public async Task Bandeira_fora_da_lista_e_recusada_com_os_valores_aceitos_na_mensagem(string bandeira)
+    {
+        DadosInvalidosException erro = await Assert.ThrowsAsync<DadosInvalidosException>(() => ProcessarAsync(
+            Requisicao(bandeira: bandeira)));
+
+        Assert.Equal("brand", erro.Campo);
+        Assert.Equal("O campo brand deve ser um destes valores: Visa, Mastercard, Elo.", erro.Message);
+        Assert.Empty(Transacoes.Gravadas);
+    }
 }
