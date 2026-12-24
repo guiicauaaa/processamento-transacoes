@@ -74,6 +74,15 @@ public class TransacaoService : ITransacaoService
         return ParaResposta(transacao);
     }
 
+    public async Task<List<TransacaoResponse>> ListarAsync(
+        string? codigoDoEstabelecimento, string? nsu, CancellationToken cancelamento)
+    {
+        List<TransacaoProcessada> transacoes = await _transacoes.ListarAsync(
+            FiltroOuNulo(codigoDoEstabelecimento), FiltroOuNulo(nsu), cancelamento);
+
+        return transacoes.Select(ParaResposta).ToList();
+    }
+
     // Devolve o valor na grafia aceita, sem diferenciar maiúsculas de minúsculas: "VISA" vira "Visa".
     private static string Normalizar(string valor, string[] aceitos, string campo)
     {
@@ -115,6 +124,12 @@ public class TransacaoService : ITransacaoService
 
         // Único arredondamento, sempre para cima, sobre o resultado final: 1168.20 vira 1169.
         return (int)Math.Ceiling(valorLiquido);
+    }
+
+    // Filtro vazio ou só com espaços conta como não informado.
+    private static string? FiltroOuNulo(string? filtro)
+    {
+        return string.IsNullOrWhiteSpace(filtro) ? null : filtro.Trim();
     }
 
     private static TransacaoResponse ParaResposta(TransacaoProcessada transacao)

@@ -16,4 +16,11 @@ public interface ITransacaoService
     /// <exception cref="NsuDuplicadoException">Já existe uma transação com o mesmo NSU.</exception>
     /// <exception cref="EstabelecimentoNaoEncontradoException">O estabelecimento não está cadastrado.</exception>
     Task<TransacaoResponse> ProcessarAsync(ProcessarTransacaoRequest requisicao, CancellationToken cancelamento);
+
+    /// <summary>
+    /// Lista as transações processadas, na ordem em que foram gravadas. Os dois filtros são opcionais:
+    /// filtro nulo, vazio ou só com espaços não é aplicado.
+    /// </summary>
+    Task<List<TransacaoResponse>> ListarAsync(
+        string? codigoDoEstabelecimento, string? nsu, CancellationToken cancelamento);
 }
