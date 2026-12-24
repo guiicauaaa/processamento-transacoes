@@ -1,4 +1,5 @@
 using ProcessamentoTransacoes.Api.Dtos;
+using ProcessamentoTransacoes.Api.Entidades;
 using ProcessamentoTransacoes.Testes.Apoio;
 
 namespace ProcessamentoTransacoes.Testes;
@@ -100,5 +101,33 @@ public class CalculoDoValorLiquidoTestes : TestesDoService
             valor: int.MaxValue));
 
         Assert.Equal(esperado, resposta.ValorLiquido);
+    }
+
+    // As oito combinações sem taxa cadastrada no seed. O valor líquido é 0 e a transação é gravada assim mesmo.
+    [Theory]
+    [InlineData("M001", "debito", "Visa", false)] // caso de teste do enunciado
+    [InlineData("M001", "debito", "Visa", true)]  // com antecipação o resultado é o mesmo
+    [InlineData("M001", "debito", "Mastercard", false)]
+    [InlineData("M001", "debito", "Elo", true)]
+    [InlineData("M002", "credito", "Elo", false)]
+    [InlineData("M002", "debito", "Elo", true)]
+    [InlineData("M003", "credito", "Mastercard", false)]
+    [InlineData("M003", "credito", "Elo", true)]
+    [InlineData("M003", "debito", "Mastercard", true)]
+    public async Task Sem_taxa_cadastrada_o_valor_liquido_e_zero_e_a_transacao_e_gravada(
+        string estabelecimento, string formaDePagamento, string bandeira, bool antecipada)
+    {
+        TransacaoResponse resposta = await ProcessarAsync(Requisicao(
+            estabelecimento: estabelecimento,
+            formaDePagamento: formaDePagamento,
+            bandeira: bandeira,
+            valor: 1180,
+            antecipada: antecipada));
+
+        Assert.Equal(0, resposta.ValorLiquido);
+        Assert.Equal(1180, resposta.ValorOriginal);
+
+        TransacaoProcessada gravada = Assert.Single(Transacoes.Gravadas);
+        Assert.Equal(0, gravada.ValorLiquido);
     }
 }
