@@ -20,8 +20,13 @@ public class TransacaoService : ITransacaoService
         ProcessarTransacaoRequest requisicao, CancellationToken cancelamento)
     {
         string nsu = requisicao.Nsu.Trim();
-        string codigo = requisicao.CodigoDoEstabelecimento.Trim();
 
+        if (await _transacoes.ExisteNsuAsync(nsu, cancelamento))
+        {
+            throw new NsuDuplicadoException(nsu);
+        }
+
+        string codigo = requisicao.CodigoDoEstabelecimento.Trim();
         Estabelecimento? estabelecimento = await _estabelecimentos.ObterPorCodigoAsync(codigo, cancelamento);
         if (estabelecimento is null)
         {
@@ -54,7 +59,8 @@ public class TransacaoService : ITransacaoService
 
         if (!await _transacoes.TentarAdicionarAsync(transacao, cancelamento))
         {
-            // O banco recusou a linha porque o NSU já existe.
+            // Outro pedido com o mesmo NSU gravou primeiro, entre a consulta lá em cima e esta gravação.
+            // O banco recusou a linha pela regra de NSU único.
             throw new NsuDuplicadoException(nsu);
         }
 
