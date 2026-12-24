@@ -63,4 +63,26 @@ public class CalculoDoValorLiquidoTestes : TestesDoService
 
         Assert.Equal(esperado, resposta.ValorLiquido);
     }
+
+    // O arredondamento é sempre para cima, e só acontece quando sobra fração.
+    [Theory]
+    [InlineData("M001", "credito", "Visa", 10000, false, 9770)] // 9770,00 exato: não sobe
+    [InlineData("M003", "debito", "Visa", 10000, true, 9800)]   // 9800,00 exato, com antecipação: não sobe
+    [InlineData("M003", "debito", "Visa", 100, false, 99)]      // 99,00 exato: não sobe
+    [InlineData("M001", "credito", "Visa", 913, false, 893)]    // 892,001: a menor fração já sobe
+    [InlineData("M003", "debito", "Elo", 923, false, 912)]      // 911,001
+    [InlineData("M001", "credito", "Visa", 87, false, 85)]      // 84,999: sobe só até o inteiro seguinte
+    [InlineData("M003", "debito", "Visa", 1, false, 1)]         // 0,99: um centavo continua um centavo
+    public async Task Resultado_exato_nao_muda_e_qualquer_fracao_sobe_para_o_centavo_seguinte(
+        string estabelecimento, string formaDePagamento, string bandeira, int valor, bool antecipada, int esperado)
+    {
+        TransacaoResponse resposta = await ProcessarAsync(Requisicao(
+            estabelecimento: estabelecimento,
+            formaDePagamento: formaDePagamento,
+            bandeira: bandeira,
+            valor: valor,
+            antecipada: antecipada));
+
+        Assert.Equal(esperado, resposta.ValorLiquido);
+    }
 }
