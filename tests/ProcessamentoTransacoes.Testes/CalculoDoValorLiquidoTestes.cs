@@ -130,4 +130,47 @@ public class CalculoDoValorLiquidoTestes : TestesDoService
         TransacaoProcessada gravada = Assert.Single(Transacoes.Gravadas);
         Assert.Equal(0, gravada.ValorLiquido);
     }
+
+    [Fact]
+    public async Task Taxa_zero_cadastrada_nao_e_o_mesmo_que_sem_taxa()
+    {
+        // Não existe no seed. "Taxa 0" segue a fórmula; só a falta de taxa zera o valor líquido.
+        Estabelecimentos.AdicionarEstabelecimento("T001", taxaDeAntecipacao: 0.0100m);
+        Estabelecimentos.AdicionarTaxa("T001", "credito", "Visa", 0m);
+
+        TransacaoResponse semAntecipacao = await ProcessarAsync(Requisicao(
+            nsu: "NSU-0001", estabelecimento: "T001", formaDePagamento: "credito", antecipada: false));
+        TransacaoResponse comAntecipacao = await ProcessarAsync(Requisicao(
+            nsu: "NSU-0002", estabelecimento: "T001", formaDePagamento: "credito", antecipada: true));
+
+        Assert.Equal(1180, semAntecipacao.ValorLiquido); // nada a descontar
+        Assert.Equal(1169, comAntecipacao.ValorLiquido); // só o 1% da antecipação: 1168,20
+    }
+
+    [Fact]
+    public async Task Taxas_que_somam_100_por_cento_zeram_o_valor_liquido()
+    {
+        Estabelecimentos.AdicionarEstabelecimento("T002", taxaDeAntecipacao: 0.1000m);
+        Estabelecimentos.AdicionarTaxa("T002", "credito", "Visa", 0.9000m);
+
+        TransacaoResponse resposta = await ProcessarAsync(Requisicao(
+            estabelecimento: "T002", formaDePagamento: "credito", valor: 1180, antecipada: true));
+
+        Assert.Equal(0, resposta.ValorLiquido);
+    }
+
+    [Fact]
+    public async Task Taxas_acima_de_100_por_cento_dao_valor_liquido_negativo()
+    {
+        // O enunciado não define um piso, então a fórmula é aplicada como está.
+        // Quem não deveria deixar as taxas passarem de 100% é o cadastro.
+        Estabelecimentos.AdicionarEstabelecimento("T003", taxaDeAntecipacao: 0.1000m);
+        Estabelecimentos.AdicionarTaxa("T003", "credito", "Visa", 0.9500m);
+
+        TransacaoResponse resposta = await ProcessarAsync(Requisicao(
+            estabelecimento: "T003", formaDePagamento: "credito", valor: 1181, antecipada: true));
+
+        // 1181 - (1181 * 1,05) = -59,05, e o arredondamento para cima de -59,05 é -59.
+        Assert.Equal(-59, resposta.ValorLiquido);
+    }
 }
