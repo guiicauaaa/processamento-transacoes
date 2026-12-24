@@ -28,4 +28,39 @@ public class CalculoDoValorLiquidoTestes : TestesDoService
 
         Assert.Equal(1157, resposta.ValorLiquido);
     }
+
+    // As dez combinações com taxa do seed, com e sem antecipação, para 1180 centavos.
+    [Theory]
+    [InlineData("M001", "credito", "Visa", false, 1153)]       // 2,30%: 1152,86
+    [InlineData("M001", "credito", "Visa", true, 1136)]        // 2,30% + 1,50%: 1135,16
+    [InlineData("M001", "credito", "Mastercard", false, 1152)] // 2,40%: 1151,68
+    [InlineData("M001", "credito", "Mastercard", true, 1134)]  // 2,40% + 1,50%: 1133,98
+    [InlineData("M001", "credito", "Elo", false, 1150)]        // 2,60%: 1149,32
+    [InlineData("M001", "credito", "Elo", true, 1132)]         // 2,60% + 1,50%: 1131,62
+    [InlineData("M002", "credito", "Visa", false, 1156)]       // 2,10%: 1155,22
+    [InlineData("M002", "credito", "Visa", true, 1132)]        // 2,10% + 2,00%: 1131,62
+    [InlineData("M002", "credito", "Mastercard", false, 1155)] // 2,20%: 1154,04
+    [InlineData("M002", "credito", "Mastercard", true, 1131)]  // 2,20% + 2,00%: 1130,44
+    [InlineData("M002", "debito", "Visa", false, 1168)]        // 1,10%: 1167,02
+    [InlineData("M002", "debito", "Visa", true, 1144)]         // 1,10% + 2,00%: 1143,42
+    [InlineData("M002", "debito", "Mastercard", false, 1166)]  // 1,20%: 1165,84
+    [InlineData("M002", "debito", "Mastercard", true, 1143)]   // 1,20% + 2,00%: 1142,24
+    [InlineData("M003", "credito", "Visa", false, 1157)]       // 2,00%: 1156,40
+    [InlineData("M003", "credito", "Visa", true, 1145)]        // 2,00% + 1,00%: 1144,60
+    [InlineData("M003", "debito", "Visa", false, 1169)]        // 1,00%: 1168,20
+    [InlineData("M003", "debito", "Visa", true, 1157)]         // 1,00% + 1,00%: 1156,40
+    [InlineData("M003", "debito", "Elo", false, 1165)]         // 1,30%: 1164,66
+    [InlineData("M003", "debito", "Elo", true, 1153)]          // 1,30% + 1,00%: 1152,86
+    public async Task Cada_combinacao_com_taxa_do_seed_da_o_valor_liquido_esperado(
+        string estabelecimento, string formaDePagamento, string bandeira, bool antecipada, int esperado)
+    {
+        TransacaoResponse resposta = await ProcessarAsync(Requisicao(
+            estabelecimento: estabelecimento,
+            formaDePagamento: formaDePagamento,
+            bandeira: bandeira,
+            valor: 1180,
+            antecipada: antecipada));
+
+        Assert.Equal(esperado, resposta.ValorLiquido);
+    }
 }
