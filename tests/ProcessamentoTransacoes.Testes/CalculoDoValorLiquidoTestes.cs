@@ -85,4 +85,20 @@ public class CalculoDoValorLiquidoTestes : TestesDoService
 
         Assert.Equal(esperado, resposta.ValorLiquido);
     }
+
+    // A conta é feita em decimal: o maior valor que cabe no campo value não estoura nem perde precisão.
+    [Theory]
+    [InlineData("M001", "credito", "Visa", 2098091524)] // 2.098.091.523,119
+    [InlineData("M003", "debito", "Visa", 2126008811)]  // 2.126.008.810,53
+    public async Task Maior_valor_possivel_e_calculado_sem_estouro(
+        string estabelecimento, string formaDePagamento, string bandeira, int esperado)
+    {
+        TransacaoResponse resposta = await ProcessarAsync(Requisicao(
+            estabelecimento: estabelecimento,
+            formaDePagamento: formaDePagamento,
+            bandeira: bandeira,
+            valor: int.MaxValue));
+
+        Assert.Equal(esperado, resposta.ValorLiquido);
+    }
 }
