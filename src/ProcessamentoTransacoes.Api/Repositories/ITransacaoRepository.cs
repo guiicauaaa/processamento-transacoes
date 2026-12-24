@@ -13,6 +13,7 @@ public interface ITransacaoRepository
     /// <summary>
     /// Grava a transação. Devolve <c>false</c>, sem gravar, quando o banco recusa a linha porque o NSU
     /// já existe. É a proteção para dois pedidos com o mesmo NSU que chegam ao mesmo tempo.
+    /// Qualquer outro erro do banco sobe como exceção.
     /// </summary>
     Task<bool> TentarAdicionarAsync(TransacaoProcessada transacao, CancellationToken cancelamento);
 
