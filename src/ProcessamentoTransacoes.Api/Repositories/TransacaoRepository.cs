@@ -30,7 +30,7 @@ public class TransacaoRepository : ITransacaoRepository
         }
         catch (DbUpdateException erro) when (EhChaveDuplicada(erro))
         {
-            // A constraint UQ_ProcTrans_Nsu recusou a linha: já existe transação com este NSU.
+            // O banco recusou a linha pela regra de NSU único (UQ_ProcTrans_Nsu): o NSU já existe.
             // A entidade sai do contexto para não ser enviada de novo em um próximo SaveChanges.
             _contexto.Entry(transacao).State = EntityState.Detached;
             return false;
@@ -58,8 +58,9 @@ public class TransacaoRepository : ITransacaoRepository
 
     private static bool EhChaveDuplicada(DbUpdateException erro)
     {
-        // Números de erro do SQL Server: 2627 = violação de constraint UNIQUE; 2601 = de índice único.
-        // Qualquer outro erro do banco continua subindo como exceção.
+        // Erros de chave duplicada no SQL Server: 2627 quando a regra é uma constraint (PRIMARY KEY ou
+        // UNIQUE) e 2601 quando é um índice único. Nesta tabela só pode ser o NSU: a outra chave é o Id,
+        // que o próprio banco gera. Qualquer outro erro do banco continua subindo como exceção.
         return erro.InnerException is SqlException { Number: 2627 or 2601 };
     }
 }
