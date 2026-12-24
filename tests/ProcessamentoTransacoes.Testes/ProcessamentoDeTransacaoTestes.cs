@@ -81,4 +81,15 @@ public class ProcessamentoDeTransacaoTestes : TestesDoService
         TransacaoProcessada gravada = Assert.Single(Transacoes.Gravadas);
         Assert.Equal(1180, gravada.ValorOriginal);
     }
+
+    [Fact]
+    public async Task Estabelecimento_nao_cadastrado_e_recusado_e_nada_e_gravado()
+    {
+        EstabelecimentoNaoEncontradoException erro =
+            await Assert.ThrowsAsync<EstabelecimentoNaoEncontradoException>(() => ProcessarAsync(
+                Requisicao(estabelecimento: "M999")));
+
+        Assert.Contains("M999", erro.Message);
+        Assert.Empty(Transacoes.Gravadas);
+    }
 }
