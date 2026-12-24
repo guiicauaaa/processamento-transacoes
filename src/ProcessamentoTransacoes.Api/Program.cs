@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProcessamentoTransacoes.Api.Dados;
+using ProcessamentoTransacoes.Api.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,6 +12,11 @@ if (string.IsNullOrWhiteSpace(conexao))
 }
 
 builder.Services.AddDbContext<TransacoesDbContext>(opcoes => opcoes.UseSqlServer(conexao));
+
+// Scoped: uma instância por requisição, o mesmo tempo de vida do contexto do banco que eles usam.
+builder.Services.AddScoped<IEstabelecimentoRepository, EstabelecimentoRepository>();
+builder.Services.AddScoped<ITransacaoRepository, TransacaoRepository>();
+
 builder.Services.AddControllers();
 
 var app = builder.Build();
