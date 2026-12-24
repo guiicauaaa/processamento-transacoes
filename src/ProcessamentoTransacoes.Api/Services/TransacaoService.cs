@@ -7,6 +7,10 @@ namespace ProcessamentoTransacoes.Api.Services;
 
 public class TransacaoService : ITransacaoService
 {
+    // Valores aceitos, na grafia do enunciado e do cadastro de taxas. É nessa grafia que a transação é gravada.
+    private static readonly string[] FormasDePagamentoAceitas = { "credito", "debito" };
+    private static readonly string[] BandeirasAceitas = { "Visa", "Mastercard", "Elo" };
+
     private readonly IEstabelecimentoRepository _estabelecimentos;
     private readonly ITransacaoRepository _transacoes;
 
@@ -19,6 +23,9 @@ public class TransacaoService : ITransacaoService
     public async Task<TransacaoResponse> ProcessarAsync(
         ProcessarTransacaoRequest requisicao, CancellationToken cancelamento)
     {
+        // Primeiro o que não depende do banco: valor fora da lista aceita é recusado antes de qualquer consulta.
+        string formaDePagamento = Normalizar(requisicao.FormaDePagamento, FormasDePagamentoAceitas, "paymentMethod");
+        string bandeira = Normalizar(requisicao.Bandeira, BandeirasAceitas, "brand");
         string nsu = requisicao.Nsu.Trim();
 
         if (await _transacoes.ExisteNsuAsync(nsu, cancelamento))
@@ -34,7 +41,7 @@ public class TransacaoService : ITransacaoService
         }
 
         decimal? taxa = await _estabelecimentos.ObterTaxaAsync(
-            estabelecimento.Codigo, requisicao.FormaDePagamento, requisicao.Bandeira, cancelamento);
+            estabelecimento.Codigo, formaDePagamento, bandeira, cancelamento);
 
         // A requisição chega validada pela entrada da API: value, isAnticipated e paymentDate estão preenchidos.
         int valor = requisicao.Valor!.Value;
@@ -49,8 +56,8 @@ public class TransacaoService : ITransacaoService
             // O código é gravado como está no cadastro, não como foi digitado (por exemplo, "m001").
             CodigoDoEstabelecimento = estabelecimento.Codigo,
             DataDoPagamento = requisicao.DataDoPagamento!.Value,
-            FormaDePagamento = requisicao.FormaDePagamento,
-            Bandeira = requisicao.Bandeira,
+            FormaDePagamento = formaDePagamento,
+            Bandeira = bandeira,
             ValorOriginal = valor,
             ValorLiquido = CalcularValorLiquido(valor, taxa, taxaDeAntecipacao),
             Antecipada = antecipada,
@@ -65,6 +72,21 @@ public class TransacaoService : ITransacaoService
         }
 
         return ParaResposta(transacao);
+    }
+
+    // Devolve o valor na grafia aceita, sem diferenciar maiúsculas de minúsculas: "VISA" vira "Visa".
+    private static string Normalizar(string valor, string[] aceitos, string campo)
+    {
+        string informado = valor.Trim();
+        string? aceito = aceitos.FirstOrDefault(a => a.Equals(informado, StringComparison.OrdinalIgnoreCase));
+
+        if (aceito is null)
+        {
+            throw new DadosInvalidosException(
+                campo, $"O campo {campo} deve ser um destes valores: {string.Join(", ", aceitos)}.");
+        }
+
+        return aceito;
     }
 
     private static int CalcularValorLiquido(int valor, decimal? taxa, decimal taxaDeAntecipacao)
