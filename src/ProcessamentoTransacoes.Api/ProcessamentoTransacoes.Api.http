@@ -72,7 +72,7 @@ Content-Type: application/json
   "isAnticipated": false
 }
 
-### 6. Dados inválidos (bandeira fora da lista, valor zero, sem data): 400
+### 6. Dados inválidos (valor zero e sem a data): 400
 POST {{enderecoBase}}/transactions/process
 Content-Type: application/json
 
@@ -80,19 +80,33 @@ Content-Type: application/json
   "nsu": "NSU-0006",
   "merchantId": "M003",
   "paymentMethod": "debito",
-  "brand": "Amex",
+  "brand": "Visa",
   "value": 0,
   "isAnticipated": false
 }
 
-### 7. Listar todas as transações
+### 7. Bandeira fora da lista: 400
+POST {{enderecoBase}}/transactions/process
+Content-Type: application/json
+
+{
+  "nsu": "NSU-0007",
+  "merchantId": "M003",
+  "paymentDate": "2026-12-23T10:00:00Z",
+  "paymentMethod": "debito",
+  "brand": "Amex",
+  "value": 1180,
+  "isAnticipated": false
+}
+
+### 8. Listar todas as transações
 GET {{enderecoBase}}/transactions
 
-### 8. Listar por estabelecimento
+### 9. Listar por estabelecimento
 GET {{enderecoBase}}/transactions?merchantId=M003
 
-### 9. Listar por NSU
+### 10. Listar por NSU
 GET {{enderecoBase}}/transactions?nsu=NSU-0001
 
-### 10. Listar com os dois filtros
+### 11. Listar com os dois filtros
 GET {{enderecoBase}}/transactions?merchantId=M003&nsu=NSU-0001
