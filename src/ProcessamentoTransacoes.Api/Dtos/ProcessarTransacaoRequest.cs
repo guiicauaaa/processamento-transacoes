@@ -7,6 +7,7 @@ namespace ProcessamentoTransacoes.Api.Dtos;
 /// Corpo do <c>POST /transactions/process</c>. Os nomes dos campos no JSON são os do enunciado.
 /// </summary>
 /// <remarks>
+/// Os textos têm o tamanho máximo das colunas do banco: 50 ou 20 caracteres.
 /// Data, valor e antecipação são anuláveis (<c>?</c>) para o <c>[Required]</c> perceber o campo que não veio.
 /// Sem o <c>?</c>, um <c>value</c> ausente viraria 0 e um <c>isAnticipated</c> ausente viraria <c>false</c>,
 /// sem erro nenhum.
@@ -30,11 +31,13 @@ public class ProcessarTransacaoRequest
     /// <summary>"credito" ou "debito". A lista aceita é conferida no Service.</summary>
     [JsonPropertyName("paymentMethod")]
     [Required(ErrorMessage = "O campo paymentMethod é obrigatório.")]
+    [StringLength(20, ErrorMessage = "O campo paymentMethod deve ter no máximo 20 caracteres.")]
     public string FormaDePagamento { get; set; } = string.Empty;
 
     /// <summary>"Visa", "Mastercard" ou "Elo". A lista aceita é conferida no Service.</summary>
     [JsonPropertyName("brand")]
     [Required(ErrorMessage = "O campo brand é obrigatório.")]
+    [StringLength(20, ErrorMessage = "O campo brand deve ter no máximo 20 caracteres.")]
     public string Bandeira { get; set; } = string.Empty;
 
     /// <summary>Valor da transação, em centavos.</summary>

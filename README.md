@@ -216,7 +216,7 @@ O código está em português. O contrato segue o enunciado, em inglês: rotas, 
 
 ### Diferenciais
 
-- **Validação de entrada**: campos obrigatórios, tamanho máximo de `nsu` e `merchantId` (50, o tamanho das colunas), `value` inteiro e maior que zero, `paymentMethod` e `brand` dentro da lista, data válida e JSON bem formado. As mensagens saem em português, com o nome do campo como no JSON.
+- **Validação de entrada**: campos obrigatórios, tamanho máximo dos textos (o das colunas: 50 em `nsu` e `merchantId`, 20 em `paymentMethod` e `brand`), `value` inteiro e maior que zero, `paymentMethod` e `brand` dentro da lista, data válida e JSON bem formado. As mensagens saem em português, com o nome do campo como no JSON.
 - **Log estruturado** no Service: o recebimento, as taxas e o resultado de cada cálculo, e cada recusa.
 
   ```
@@ -241,7 +241,7 @@ O código está em português. O contrato segue o enunciado, em inglês: rotas, 
 O enunciado pede que as interpretações fiquem registradas. São estas:
 
 1. **Estabelecimento inexistente devolve `404`.** O enunciado não define esse caso.
-2. **Dados inválidos devolvem `400`**: campo obrigatório ausente ou vazio, `value` menor ou igual a zero, `paymentMethod` ou `brand` fora da lista, data inválida e JSON malformado.
+2. **Dados inválidos devolvem `400`**: campo obrigatório ausente ou vazio, texto maior que o limite, `value` menor ou igual a zero, `paymentMethod` ou `brand` fora da lista, data inválida e JSON malformado.
 3. **Ordem das verificações**: primeiro os dados (`400`), depois o NSU duplicado (`409`), depois o estabelecimento (`404`).
 4. **Maiúsculas e minúsculas** em `paymentMethod` e `brand` não fazem diferença na entrada. A transação é gravada na grafia do enunciado: `VISA` vira `Visa`. Espaços no começo e no fim dos textos são ignorados.
 5. **Datas em UTC.** `processedAt` é a hora do servidor em UTC. `paymentDate` com fuso (`-03:00`) é convertida para UTC; sem fuso, é tratada como UTC. As respostas sempre trazem o `Z`.
