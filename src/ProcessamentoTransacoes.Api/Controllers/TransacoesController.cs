@@ -32,4 +32,18 @@ public class TransacoesController : ControllerBase
         // 201 (Created) com o endereço em que a transação gravada pode ser consultada.
         return Created($"/transactions?nsu={Uri.EscapeDataString(resposta.Nsu)}", resposta);
     }
+
+    /// <summary>Lista as transações processadas. Os dois filtros são opcionais e podem ser usados juntos.</summary>
+    [HttpGet]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<List<TransacaoResponse>>> ListarAsync(
+        [FromQuery(Name = "merchantId")] string? codigoDoEstabelecimento,
+        [FromQuery(Name = "nsu")] string? nsu,
+        CancellationToken cancelamento)
+    {
+        List<TransacaoResponse> transacoes =
+            await _service.ListarAsync(codigoDoEstabelecimento, nsu, cancelamento);
+
+        return Ok(transacoes);
+    }
 }
