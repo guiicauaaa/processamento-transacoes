@@ -41,15 +41,11 @@ public class TransacaoService : ITransacaoService
 
         if (await _transacoes.ExisteNsuAsync(nsu, cancelamento))
         {
-            throw new NsuDuplicadoException(nsu);
+            throw NsuDuplicado(nsu);
         }
 
-        string codigo = requisicao.CodigoDoEstabelecimento.Trim();
-        Estabelecimento? estabelecimento = await _estabelecimentos.ObterPorCodigoAsync(codigo, cancelamento);
-        if (estabelecimento is null)
-        {
-            throw new EstabelecimentoNaoEncontradoException(codigo);
-        }
+        Estabelecimento estabelecimento =
+            await ObterEstabelecimentoAsync(requisicao.CodigoDoEstabelecimento.Trim(), cancelamento);
 
         decimal? taxa = await _estabelecimentos.ObterTaxaAsync(
             estabelecimento.Codigo, formaDePagamento, bandeira, cancelamento);
@@ -79,7 +75,7 @@ public class TransacaoService : ITransacaoService
         {
             // Outro pedido com o mesmo NSU gravou primeiro, entre a consulta lá em cima e esta gravação.
             // O banco recusou a linha pela regra de NSU único.
-            throw new NsuDuplicadoException(nsu);
+            throw NsuDuplicado(nsu);
         }
 
         RegistrarCalculo(transacao, taxa, taxaDeAntecipacao);
@@ -97,18 +93,41 @@ public class TransacaoService : ITransacaoService
     }
 
     // Devolve o valor na grafia aceita, sem diferenciar maiúsculas de minúsculas: "VISA" vira "Visa".
-    private static string Normalizar(string valor, string[] aceitos, string campo)
+    private string Normalizar(string valor, string[] aceitos, string campo)
     {
         string informado = valor.Trim();
         string? aceito = aceitos.FirstOrDefault(a => a.Equals(informado, StringComparison.OrdinalIgnoreCase));
 
         if (aceito is null)
         {
+            _logger.LogWarning(
+                "Transação recusada: {Campo} com valor fora da lista aceita ({Valor})", campo, informado);
             throw new DadosInvalidosException(
                 campo, $"O campo {campo} deve ser um destes valores: {string.Join(", ", aceitos)}.");
         }
 
         return aceito;
+    }
+
+    // Registra a recusa no log e devolve a exceção que vira 409 (Conflict).
+    private NsuDuplicadoException NsuDuplicado(string nsu)
+    {
+        _logger.LogWarning("Transação recusada: já existe uma transação com o NSU {Nsu}", nsu);
+
+        return new NsuDuplicadoException(nsu);
+    }
+
+    private async Task<Estabelecimento> ObterEstabelecimentoAsync(string codigo, CancellationToken cancelamento)
+    {
+        Estabelecimento? estabelecimento = await _estabelecimentos.ObterPorCodigoAsync(codigo, cancelamento);
+
+        if (estabelecimento is null)
+        {
+            _logger.LogWarning("Transação recusada: estabelecimento {Estabelecimento} não encontrado", codigo);
+            throw new EstabelecimentoNaoEncontradoException(codigo);
+        }
+
+        return estabelecimento;
     }
 
     // A coluna do banco não guarda fuso, então a data do pagamento é sempre gravada em UTC.
