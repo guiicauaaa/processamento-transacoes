@@ -292,7 +292,7 @@ Com a autenticação ligada, os dois endpoints respondem `401` sem token ou com 
 
 ## Problemas comuns
 
-- **Toda requisição devolve `500`**: a API não conseguiu falar com o banco. O motivo aparece no console onde ela está rodando. Confira o servidor na string de conexão e se o banco `ProcessamentoTransacoes` foi criado.
+- **Toda requisição devolve `500`**: a API não conseguiu falar com o banco. O motivo aparece no console onde ela está rodando. Confira o servidor (e o usuário e a senha, se houver) na string de conexão e se o banco `ProcessamentoTransacoes` foi criado. Depois de corrigir, reinicie a API: ela lê a string só ao iniciar, e o pool de conexões pode repetir o último erro por até 1 minuto.
 - **SQL Server em contêiner e a conexão é recusada**: troque `localhost,1433` por `127.0.0.1,1433`.
 - **`You must install or update .NET to run this application`**: a máquina tem versões diferentes do runtime do .NET e do ASP.NET Core. Defina `DOTNET_ROLL_FORWARD=LatestMajor` (no PowerShell, `$env:DOTNET_ROLL_FORWARD = "LatestMajor"`) e rode de novo.
 
