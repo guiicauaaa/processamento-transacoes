@@ -60,6 +60,9 @@ if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
+
+    // O endereço que aparece no terminal, sem o /swagger, leva à página do Swagger em vez de responder 404.
+    app.MapGet("/", () => Results.Redirect("/swagger"));
 }
 
 if (exigirToken)
