@@ -1,0 +1,98 @@
+# Requisições de exemplo. Com a API rodando (dotnet run), o Visual Studio, o Rider e o VS Code
+# (extensão REST Client) mostram "Send Request" acima de cada bloco.
+@enderecoBase = http://localhost:5080
+
+### 1. Exemplo do enunciado: 201 com netValue 1169
+POST {{enderecoBase}}/transactions/process
+Content-Type: application/json
+
+{
+  "nsu": "NSU-0001",
+  "merchantId": "M003",
+  "paymentDate": "2026-12-23T10:00:00Z",
+  "paymentMethod": "debito",
+  "brand": "Visa",
+  "value": 1180,
+  "isAnticipated": false
+}
+
+### 2. A mesma transação com antecipação: 201 com netValue 1157
+POST {{enderecoBase}}/transactions/process
+Content-Type: application/json
+
+{
+  "nsu": "NSU-0002",
+  "merchantId": "M003",
+  "paymentDate": "2026-12-23T10:00:00Z",
+  "paymentMethod": "debito",
+  "brand": "Visa",
+  "value": 1180,
+  "isAnticipated": true
+}
+
+### 3. Combinação sem taxa cadastrada (M001 não tem débito): 201 com netValue 0
+POST {{enderecoBase}}/transactions/process
+Content-Type: application/json
+
+{
+  "nsu": "NSU-0003",
+  "merchantId": "M001",
+  "paymentDate": "2026-12-23T10:00:00Z",
+  "paymentMethod": "debito",
+  "brand": "Visa",
+  "value": 1180,
+  "isAnticipated": false
+}
+
+### 4. NSU repetido (envie depois da requisição 1): 409
+POST {{enderecoBase}}/transactions/process
+Content-Type: application/json
+
+{
+  "nsu": "NSU-0001",
+  "merchantId": "M002",
+  "paymentDate": "2026-12-24T15:30:00Z",
+  "paymentMethod": "credito",
+  "brand": "Mastercard",
+  "value": 5000,
+  "isAnticipated": true
+}
+
+### 5. Estabelecimento que não existe: 404
+POST {{enderecoBase}}/transactions/process
+Content-Type: application/json
+
+{
+  "nsu": "NSU-0005",
+  "merchantId": "M999",
+  "paymentDate": "2026-12-23T10:00:00Z",
+  "paymentMethod": "credito",
+  "brand": "Visa",
+  "value": 1000,
+  "isAnticipated": false
+}
+
+### 6. Dados inválidos (bandeira fora da lista, valor zero, sem data): 400
+POST {{enderecoBase}}/transactions/process
+Content-Type: application/json
+
+{
+  "nsu": "NSU-0006",
+  "merchantId": "M003",
+  "paymentMethod": "debito",
+  "brand": "Amex",
+  "value": 0,
+  "isAnticipated": false
+}
+
+### 7. Listar todas as transações
+GET {{enderecoBase}}/transactions
+
+### 8. Listar por estabelecimento
+GET {{enderecoBase}}/transactions?merchantId=M003
+
+### 9. Listar por NSU
+GET {{enderecoBase}}/transactions?nsu=NSU-0001
+
+### 10. Listar com os dois filtros
+GET {{enderecoBase}}/transactions?merchantId=M003&nsu=NSU-0001
