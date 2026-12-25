@@ -28,6 +28,7 @@ public class CalculoDoValorLiquidoTestes : TestesDoService
         TransacaoResponse resposta = await ProcessarAsync(Requisicao(valor: 1180, antecipada: true));
 
         Assert.Equal(1157, resposta.ValorLiquido);
+        Assert.True(resposta.Antecipada);
     }
 
     // As dez combinações com taxa do seed, com e sem antecipação, para 1180 centavos.
