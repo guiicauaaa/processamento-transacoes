@@ -6,6 +6,8 @@
     <RollForward>Major</RollForward>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Identifica a pasta de user secrets do projeto, onde o "dotnet user-jwts" guarda a chave dos tokens. -->
+    <UserSecretsId>808b0b5c-dda0-4d15-9e0a-e7a60a92c61d</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
