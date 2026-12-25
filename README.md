@@ -169,7 +169,7 @@ Erro (todos saem no mesmo formato, o `ProblemDetails` da RFC 7807). No `400`, o 
 
 - **Cálculo**: `valorLiquido = value - (value * (taxa + taxaAntecipacao))`. A taxa vem de `MerchantFees` (estabelecimento + forma de pagamento + bandeira). A taxa de antecipação vem de `Merchants.AnticipationFee` e só entra quando `isAnticipated` é `true`.
 - **Arredondamento**: sempre para cima (`Math.Ceiling`), uma única vez, sobre o resultado final. Exemplo do enunciado: 1180 com taxa de 1% dá 1168,20 e vira 1169.
-- **Conta em `decimal`**: as taxas são `DECIMAL(5,4)` no banco e a conta é exata. Com `double`, uma dízima binária pode empurrar o arredondamento um centavo para cima (por exemplo, 100 com 39% de desconto dá 61,00000000000001 e viraria 62).
+- **Conta em `decimal`**: as taxas são `DECIMAL(5,4)` no banco e a conta é exata. Com `double`, uma dízima binária pode empurrar o arredondamento um centavo para cima (por exemplo, 100 com taxa de 35% mais 4% de antecipação: em `double`, 0,35 + 0,04 não dá exatamente 0,39, a conta sai 61,00000000000001 e viraria 62).
 - **Taxa inexistente**: sem taxa cadastrada para a combinação, o valor líquido é 0 e a transação é gravada com `201`, com ou sem antecipação.
 - **NSU duplicado**: `409`, sem gravar nem alterar nada. Vale também para dois pedidos simultâneos com o mesmo NSU: a regra `UNIQUE` do banco decide e o segundo recebe `409`, nunca `500`.
 - **Listagem**: os dois filtros são opcionais e podem ser combinados.
