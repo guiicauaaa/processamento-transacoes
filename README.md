@@ -36,6 +36,8 @@ sqlcmd -S localhost -E -C -b -d ProcessamentoTransacoes -f 65001 -i sql/01_criac
 sqlcmd -S localhost -E -C -b -d ProcessamentoTransacoes -f 65001 -i sql/02_seed.sql
 ```
 
+No SQL Server Express, o servidor é `-S "localhost\SQLEXPRESS"`; no LocalDB, `-S "(localdb)\MSSQLLocalDB"`. Mantenha as aspas: sem elas o terminal interpreta a barra invertida e os parênteses.
+
 O `-f 65001` avisa que os arquivos estão em UTF-8 (o seed tem acentos). Se o seu `sqlcmd` não aceitar essa opção, rode sem ela. Com usuário e senha, troque `-E` por `-U usuario -P senha`.
 
 Para conferir, esta consulta deve devolver 3, 10 e 0:
