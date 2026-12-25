@@ -89,7 +89,7 @@ Quando aparecer `Now listening on: http://localhost:5080`, a API está no ar. El
 ## Como testar
 
 - **Swagger**: abra `http://localhost:5080/swagger` e use "Try it out" em cada endpoint.
-- **Arquivo `.http`**: `src/ProcessamentoTransacoes.Api/ProcessamentoTransacoes.Api.http` tem uma requisição pronta para cada caso da tabela abaixo (Visual Studio, Rider ou VS Code com a extensão REST Client).
+- **Arquivo `.http`**: `src/ProcessamentoTransacoes.Api/ProcessamentoTransacoes.Api.http` tem uma requisição pronta para cada linha da tabela abaixo (Visual Studio, Rider ou VS Code com a extensão REST Client).
 - **Linha de comando**:
 
   ```powershell
