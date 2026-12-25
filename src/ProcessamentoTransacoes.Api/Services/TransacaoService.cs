@@ -163,9 +163,13 @@ public class TransacaoService : ITransacaoService
     {
         if (taxa is null)
         {
+            // Sem taxa não há conta para mostrar: o aviso diz qual combinação está sem cadastro.
             _logger.LogWarning(
-                "Sem taxa cadastrada para {Estabelecimento}, {FormaDePagamento}, {Bandeira}: valor líquido 0",
-                transacao.CodigoDoEstabelecimento, transacao.FormaDePagamento, transacao.Bandeira);
+                "Transação {Id} processada sem taxa cadastrada para {Estabelecimento}, {FormaDePagamento}, " +
+                "{Bandeira}: NSU {Nsu}, valor original {ValorOriginal}, valor líquido {ValorLiquido}",
+                transacao.Id, transacao.CodigoDoEstabelecimento, transacao.FormaDePagamento, transacao.Bandeira,
+                transacao.Nsu, transacao.ValorOriginal, transacao.ValorLiquido);
+            return;
         }
 
         _logger.LogInformation(
