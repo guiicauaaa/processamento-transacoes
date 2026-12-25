@@ -1,6 +1,8 @@
 # Requisições de exemplo. Com a API rodando (dotnet run), o Visual Studio, o Rider e o VS Code
 # (extensão REST Client) mostram "Send Request" acima de cada bloco.
 @enderecoBase = http://localhost:5080
+# Só para a requisição 12, com a autenticação JWT ligada (veja o README): cole aqui o token gerado.
+@token = cole-o-token-aqui
 
 ### 1. Exemplo do enunciado: 201 com netValue 1169
 POST {{enderecoBase}}/transactions/process
@@ -110,3 +112,7 @@ GET {{enderecoBase}}/transactions?nsu=NSU-0001
 
 ### 11. Listar com os dois filtros
 GET {{enderecoBase}}/transactions?merchantId=M003&nsu=NSU-0001
+
+### 12. Listar com a autenticação JWT ligada: 200 com o token, 401 sem ele
+GET {{enderecoBase}}/transactions
+Authorization: Bearer {{token}}
