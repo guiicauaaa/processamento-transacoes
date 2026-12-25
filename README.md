@@ -84,7 +84,7 @@ Há duas formas de informar a string:
 dotnet run --project src/ProcessamentoTransacoes.Api
 ```
 
-Quando aparecer `Now listening on: http://localhost:5080`, a API está no ar. Ela usa só HTTP, então não precisa de certificado de desenvolvimento.
+Quando aparecer `Now listening on: http://localhost:5080`, a API está no ar. Abra esse endereço no navegador: ele leva direto ao Swagger. A API usa só HTTP, então não precisa de certificado de desenvolvimento.
 
 ## Como testar
 
