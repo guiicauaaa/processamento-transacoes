@@ -39,9 +39,18 @@ builder.Services
 builder.Services.AddExceptionHandler<TratadorDeErros>();
 builder.Services.AddProblemDetails();
 
+// Swagger: a página que documenta os endpoints e permite testar a API pelo navegador.
+builder.Services.AddSwaggerGen();
+
 var app = builder.Build();
 
 app.UseExceptionHandler();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 
 app.MapControllers();
 
