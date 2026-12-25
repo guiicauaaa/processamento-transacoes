@@ -249,7 +249,7 @@ O enunciado pede que as interpretações fiquem registradas. São estas:
 5. **Datas em UTC.** `processedAt` é a hora do servidor em UTC. `paymentDate` com fuso (`-03:00`) é convertida para UTC; sem fuso, é tratada como UTC. As respostas sempre trazem o `Z`.
 6. **"Sem taxa" é diferente de "taxa zero".** Sem linha em `MerchantFees`, o valor líquido é 0. Com uma taxa cadastrada de 0%, a conta é feita normalmente e a antecipação ainda é descontada.
 7. **O NSU duplicado é barrado em dois pontos**: uma consulta antes de processar e, para pedidos simultâneos, a regra `UNIQUE` do banco. Nesse segundo caso o EF Core registra no log o erro devolvido pelo banco, e a resposta é `409` do mesmo jeito.
-8. **A listagem** sai na ordem de gravação e não tem paginação, que o enunciado não pede. Filtro vazio é ignorado. A comparação de texto dos filtros segue as regras do banco, que na instalação padrão do SQL Server não diferencia maiúsculas de minúsculas.
+8. **A listagem** sai na ordem de gravação e não tem paginação, que o enunciado não pede. Filtro vazio é ignorado. A comparação de texto dos filtros segue as regras do banco, que na instalação padrão do SQL Server não diferencia maiúsculas de minúsculas. O mesmo vale para o NSU repetido: nessa instalação, `abc-1` e `ABC-1` são o mesmo NSU, e o segundo recebe `409`.
 9. **O `merchantId` é gravado como está no cadastro.** Se chegar `m003` e o banco encontrar `M003`, grava `M003`.
 10. **Banco criado pelos scripts do enunciado**, sem migrations. O `DEFAULT GETDATE()` de `ProcessedAt` não é usado, porque a API sempre envia a hora em UTC.
 11. **`value` entre aspas** (`"1180"`) é aceito, que é o padrão do ASP.NET Core. Número com casas decimais é recusado.
