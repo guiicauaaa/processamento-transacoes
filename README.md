@@ -54,7 +54,7 @@ A string fica em `src/ProcessamentoTransacoes.Api/appsettings.json`, na chave `C
 Server=localhost;Database=ProcessamentoTransacoes;Trusted_Connection=True;TrustServerCertificate=True
 ```
 
-Se o seu SQL Server for outro, troque só o começo:
+Se o seu SQL Server for outro, use a string da linha correspondente:
 
 | SQL Server | String de conexão |
 |---|---|
