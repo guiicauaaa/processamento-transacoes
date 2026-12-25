@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
 using ProcessamentoTransacoes.Api.Dados;
@@ -42,6 +43,15 @@ builder.Services.AddProblemDetails();
 // Swagger: a página que documenta os endpoints e permite testar a API pelo navegador.
 builder.Services.AddSwaggerGen();
 
+// Autenticação JWT: extra opcional. O enunciado não pede autenticação, então ela vem desligada.
+bool exigirToken = builder.Configuration.GetValue<bool>("Autenticacao:ExigirToken");
+if (exigirToken)
+{
+    // Emissor, audiência e chave que validam o token vêm da configuração, nunca do código.
+    builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+    builder.Services.AddAuthorization();
+}
+
 var app = builder.Build();
 
 app.UseExceptionHandler();
@@ -52,6 +62,17 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.MapControllers();
+if (exigirToken)
+{
+    app.UseAuthentication();
+    app.UseAuthorization();
+}
+
+var controllers = app.MapControllers();
+if (exigirToken)
+{
+    // Os dois endpoints passam a exigir um token válido; sem ele a resposta é 401.
+    controllers.RequireAuthorization();
+}
 
 app.Run();
