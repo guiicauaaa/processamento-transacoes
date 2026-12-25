@@ -1,5 +1,7 @@
+using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
 using ProcessamentoTransacoes.Api.Dados;
+using ProcessamentoTransacoes.Api.Excecoes;
 using ProcessamentoTransacoes.Api.Repositories;
 using ProcessamentoTransacoes.Api.Services;
 
@@ -21,7 +23,17 @@ builder.Services.AddScoped<ITransacaoRepository, TransacaoRepository>();
 // O service recebe os repositories pelo construtor, então tem o mesmo tempo de vida deles.
 builder.Services.AddScoped<ITransacaoService, TransacaoService>();
 
-builder.Services.AddControllers();
+builder.Services
+    .AddControllers(opcoes =>
+    {
+        // No erro de validação, o campo aparece com o nome do JSON ("value"), não com o da propriedade ("Valor").
+        opcoes.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider());
+    })
+    .ConfigureApiBehaviorOptions(opcoes =>
+    {
+        // Resposta 400 com as mensagens em português, no mesmo formato dos outros erros.
+        opcoes.InvalidModelStateResponseFactory = RespostaDeValidacao.Criar;
+    });
 
 var app = builder.Build();
 
