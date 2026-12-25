@@ -9,8 +9,8 @@ namespace ProcessamentoTransacoes.Api.Dtos;
 /// <remarks>
 /// Os textos têm o tamanho máximo das colunas do banco: 50 ou 20 caracteres.
 /// Data, valor e antecipação são anuláveis (<c>?</c>) para o <c>[Required]</c> perceber o campo que não veio.
-/// Sem o <c>?</c>, um <c>value</c> ausente viraria 0 e um <c>isAnticipated</c> ausente viraria <c>false</c>,
-/// sem erro nenhum.
+/// Sem o <c>?</c>, um <c>isAnticipated</c> ausente viraria <c>false</c> e um <c>paymentDate</c> ausente viraria
+/// 01/01/0001, sem erro nenhum. Um <c>value</c> ausente viraria 0 e o erro seria o de valor inválido.
 /// </remarks>
 public class ProcessarTransacaoRequest
 {
