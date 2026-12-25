@@ -140,7 +140,7 @@ Sucesso (`201` no POST; o GET devolve uma lista de objetos iguais a este):
 }
 ```
 
-Erro. Os erros dos dois endpoints (`400`, `404` de estabelecimento, `409` e `500`) saem no mesmo formato, o `ProblemDetails` da RFC 7807. Rota inexistente (`404`) e método errado (`405`) ficam com a resposta padrão do framework, sem corpo. No `400`, o campo `errors` diz qual campo foi recusado e por quê. Exemplos de um `409` e de um `400`:
+Erro. Os erros dos dois endpoints (`400`, `404` de estabelecimento, `409`, `415` e `500`) saem no mesmo formato, o `ProblemDetails` da RFC 7807. Rota inexistente (`404`) e método errado (`405`) ficam com a resposta padrão do framework, sem corpo. No `400`, o campo `errors` diz qual campo foi recusado e por quê. Exemplos de um `409` e de um `400`:
 
 ```json
 {
@@ -210,7 +210,7 @@ O código está em português. Ficam em inglês só os termos técnicos: as cama
 
 ### Boas práticas
 
-- **Status HTTP**: `201` (com o cabeçalho `Location`), `200`, `400`, `404`, `409` e `500`.
+- **Status HTTP**: `201` (com o cabeçalho `Location`), `200`, `400`, `404`, `409`, `415` (corpo sem `Content-Type: application/json`) e `500`.
 - **Tratamento de erros em um lugar só**: o Service lança exceções de negócio e o `TratadorDeErros` transforma cada uma em resposta JSON. Erro inesperado vira `500` com mensagem genérica; o detalhe fica apenas no log. Requisição que o próprio servidor recusa antes de chegar ao controller (corpo acima do limite, por exemplo) mantém o status dele, como `413`.
 - **Sem segredos no repositório**: a string de conexão padrão usa autenticação do Windows, sem senha. Senha entra por variável de ambiente, e a chave dos tokens JWT fica nos user secrets.
 - **Acesso ao banco**: consultas assíncronas, com `CancellationToken`, e sem rastreamento (`AsNoTracking`) quando só leem.
