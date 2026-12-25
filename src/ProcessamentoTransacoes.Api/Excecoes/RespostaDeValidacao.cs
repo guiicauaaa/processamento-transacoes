@@ -42,9 +42,10 @@ public static class RespostaDeValidacao
                 string campo = chave[2..];
                 erros.AddModelError(campo, $"O campo {campo} está em um formato inválido.");
             }
-            else if (chave.Length == 0 || chave == "$")
+            else if (chave.Length == 0 || chave.StartsWith('$'))
             {
-                // O problema é o corpo inteiro: veio vazio, cortado ou não é um objeto JSON.
+                // O problema é o corpo: veio vazio, cortado, não é um objeto JSON ou tem erro em um campo de
+                // nome fora do padrão (chave "$['nome']").
                 erros.AddModelError("$", CorpoInvalido);
             }
         }
