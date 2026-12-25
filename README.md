@@ -288,7 +288,7 @@ Para ligar em desenvolvimento:
    curl http://localhost:5080/transactions -H "Authorization: Bearer SEU_TOKEN"
    ```
 
-Com a autenticação ligada, os dois endpoints respondem `401` sem token ou com token inválido, vencido ou de outro emissor. O emissor e a audiência aceitos estão em `appsettings.Development.json`. O Swagger continua abrindo, mas não envia o token: use a linha de comando ou a requisição 12 do arquivo `.http`.
+Com a autenticação ligada, os dois endpoints respondem `401` sem token ou com token inválido, vencido (há mais de 5 minutos, a tolerância padrão do ASP.NET Core) ou de outro emissor. O emissor e a audiência aceitos estão em `appsettings.Development.json`. O Swagger continua abrindo, mas não envia o token: use a linha de comando ou a requisição 12 do arquivo `.http`.
 
 ## Problemas comuns
 
