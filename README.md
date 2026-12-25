@@ -206,7 +206,7 @@ src/ProcessamentoTransacoes.Api/
 tests/ProcessamentoTransacoes.Testes/  testes unitários (xUnit)
 ```
 
-O código está em português. O contrato segue o enunciado, em inglês: rotas, campos do JSON, tabelas e colunas. A ligação entre os dois é explícita, com `[JsonPropertyName]` nos DTOs e com o mapeamento do EF Core em `Dados/Mapeamentos`. Os DTOs são separados das entidades.
+O código está em português. Ficam em inglês só os termos técnicos: as camadas, com o nome que o enunciado usa (Controller, Service, Repository), e os sufixos de convenção do .NET (Dto, Request, Response, Exception, DbContext, Async). O contrato também segue o enunciado, em inglês: rotas, campos do JSON, tabelas e colunas. A ligação entre os dois é explícita, com `[JsonPropertyName]` nos DTOs e com o mapeamento do EF Core em `Dados/Mapeamentos`. Os DTOs são separados das entidades.
 
 ### Boas práticas
 
