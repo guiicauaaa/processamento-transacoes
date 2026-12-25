@@ -110,14 +110,14 @@ Quando aparecer `Now listening on: http://localhost:5080`, a API está no ar. El
 | Requisição | Resposta |
 |---|---|
 | M003, `debito`, `Visa`, `value` 1180, sem antecipação (exemplo do enunciado) | `201`, `netValue` 1169 |
-| A mesma, com `isAnticipated: true` | `201`, `netValue` 1157 |
+| A mesma, com `isAnticipated: true` e outro `nsu` (por exemplo, `NSU-0002`) | `201`, `netValue` 1157 |
 | M001, `debito`, `Visa` (combinação sem taxa cadastrada) | `201`, `netValue` 0, transação gravada |
 | `nsu` que já foi processado | `409`, nada é gravado nem alterado |
 | `merchantId` que não existe | `404`, nada é gravado |
 | Campo obrigatório faltando, `value` menor ou igual a zero, `paymentMethod` ou `brand` fora da lista, JSON malformado | `400`, nada é gravado |
 | `GET /transactions`, com `merchantId`, com `nsu` ou com os dois | `200` e a lista (vazia quando nada combina) |
 
-Para repetir os testes do zero: `DELETE FROM ProcessedTransactions;`
+Cada `POST` precisa de um `nsu` novo: repetir um que já foi gravado dá `409`. Para repetir os testes do zero: `DELETE FROM ProcessedTransactions;`
 
 ### Formato das respostas
 
