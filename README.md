@@ -245,7 +245,7 @@ O enunciado pede que as interpretações fiquem registradas. São estas:
 1. **Estabelecimento inexistente devolve `404`.** O enunciado não define esse caso.
 2. **Dados inválidos devolvem `400`**: campo obrigatório ausente ou vazio, texto maior que o limite, `value` menor ou igual a zero, `paymentMethod` ou `brand` fora da lista, data inválida e JSON malformado.
 3. **Ordem das verificações**: primeiro os dados (`400`), depois o NSU duplicado (`409`), depois o estabelecimento (`404`).
-4. **Maiúsculas e minúsculas** em `paymentMethod` e `brand` não fazem diferença na entrada. A transação é gravada na grafia do enunciado: `VISA` vira `Visa`. Espaços no começo e no fim dos textos são ignorados.
+4. **Maiúsculas e minúsculas** em `paymentMethod` e `brand` não fazem diferença na entrada. A transação é gravada na grafia do enunciado: `VISA` vira `Visa`. Espaços no começo e no fim dos textos são descartados antes de comparar e de gravar (o limite de tamanho vale para o texto como chegou).
 5. **Datas em UTC.** `processedAt` é a hora do servidor em UTC. `paymentDate` com fuso (`-03:00`) é convertida para UTC; sem fuso, é tratada como UTC. As respostas sempre trazem o `Z`.
 6. **"Sem taxa" é diferente de "taxa zero".** Sem linha em `MerchantFees`, o valor líquido é 0. Com uma taxa cadastrada de 0%, a conta é feita normalmente e a antecipação ainda é descontada.
 7. **O NSU duplicado é barrado em dois pontos**: uma consulta antes de processar e, para pedidos simultâneos, a regra `UNIQUE` do banco. Nesse segundo caso o EF Core registra no log o erro devolvido pelo banco, e a resposta é `409` do mesmo jeito.
