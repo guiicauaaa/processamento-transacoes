@@ -219,7 +219,7 @@ O código está em português. Ficam em inglês só os termos técnicos: as cama
 ### Diferenciais
 
 - **Validação de entrada**: campos obrigatórios, tamanho máximo dos textos (o das colunas: 50 em `nsu` e `merchantId`, 20 em `paymentMethod` e `brand`), `value` inteiro e maior que zero, `paymentMethod` e `brand` dentro da lista, data válida e JSON bem formado. As mensagens saem em português, com o nome do campo como no JSON.
-- **Log estruturado** no Service: o recebimento, as taxas e o resultado de cada cálculo, e cada recusa.
+- **Log estruturado** no Service: o recebimento, as taxas e o resultado de cada cálculo, e cada recusa feita por ele (valor fora da lista, NSU duplicado, estabelecimento inexistente).
 
   ```
   info: ProcessamentoTransacoes.Api.Services.TransacaoService[0]
