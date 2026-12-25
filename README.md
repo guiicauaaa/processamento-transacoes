@@ -209,7 +209,7 @@ O código está em português. O contrato segue o enunciado, em inglês: rotas, 
 ### Boas práticas
 
 - **Status HTTP**: `201` (com o cabeçalho `Location`), `200`, `400`, `404`, `409` e `500`.
-- **Tratamento de erros em um lugar só**: o Service lança exceções de negócio e o `TratadorDeErros` transforma cada uma em resposta JSON. Erro inesperado vira `500` com mensagem genérica; o detalhe fica apenas no log.
+- **Tratamento de erros em um lugar só**: o Service lança exceções de negócio e o `TratadorDeErros` transforma cada uma em resposta JSON. Erro inesperado vira `500` com mensagem genérica; o detalhe fica apenas no log. Requisição que o próprio servidor recusa antes de chegar ao controller (corpo acima do limite, por exemplo) mantém o status dele, como `413`.
 - **Sem segredos no repositório**: a string de conexão padrão usa autenticação do Windows, sem senha. Senha entra por variável de ambiente, e a chave dos tokens JWT fica nos user secrets.
 - **Acesso ao banco**: consultas assíncronas, com `CancellationToken`, e sem rastreamento (`AsNoTracking`) quando só leem.
 - **Datas em UTC** na gravação e na resposta.

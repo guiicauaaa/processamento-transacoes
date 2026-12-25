@@ -32,6 +32,7 @@ public class TratadorDeErros : IExceptionHandler
                 contexto, StatusCodes.Status404NotFound, "Estabelecimento não encontrado", erro.Message),
             NsuDuplicadoException => Problema(
                 contexto, StatusCodes.Status409Conflict, "NSU duplicado", erro.Message),
+            BadHttpRequestException recusada => RequisicaoRecusada(contexto, recusada),
             _ => ErroInesperado(contexto, erro),
         };
 
@@ -57,6 +58,19 @@ public class TratadorDeErros : IExceptionHandler
     private ProblemDetails Problema(HttpContext contexto, int status, string titulo, string detalhe)
     {
         return _fabrica.CreateProblemDetails(contexto, status, titulo, detail: detalhe);
+    }
+
+    private ProblemDetails RequisicaoRecusada(HttpContext contexto, BadHttpRequestException erro)
+    {
+        // O servidor recusou a requisição antes de ela chegar ao controller (corpo acima do limite, por
+        // exemplo). É erro de quem chamou: a resposta mantém o status indicado pelo servidor, não vira 500.
+        _logger.LogWarning(
+            "Requisição recusada pelo servidor em {Metodo} {Caminho}: {Motivo}",
+            contexto.Request.Method, contexto.Request.Path, erro.Message);
+
+        return Problema(
+            contexto, erro.StatusCode, "Requisição recusada",
+            "O servidor não conseguiu ler a requisição. Confira o tamanho e o formato do corpo.");
     }
 
     private ProblemDetails ErroInesperado(HttpContext contexto, Exception erro)
