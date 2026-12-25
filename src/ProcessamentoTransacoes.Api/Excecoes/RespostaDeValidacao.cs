@@ -29,8 +29,9 @@ public static class RespostaDeValidacao
     }
 
     // Quando o JSON não pode ser lido (corpo vazio, texto malformado, tipo errado em um campo), o framework
-    // informa a causa em inglês e com detalhes internos, na chave "$.campo" ou "$". Aqui ela vira uma mensagem
-    // em português, na chave com o nome do campo. Devolve null quando o JSON foi lido sem problema.
+    // informa a causa em inglês e com detalhes internos, na chave "$.campo", "$" ou vazia (corpo vazio). Aqui
+    // ela vira uma mensagem em português, na chave com o nome do campo. Devolve null quando o JSON foi lido sem
+    // problema.
     private static ModelStateDictionary? ErrosDeLeituraDoJson(ModelStateDictionary estado)
     {
         var erros = new ModelStateDictionary();
