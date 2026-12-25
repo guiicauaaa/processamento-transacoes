@@ -64,11 +64,11 @@ Se o seu SQL Server for outro, troque só o começo:
 
 Há duas formas de informar a string:
 
-- **Variável de ambiente** (não altera nenhum arquivo e vale mais que o `appsettings.json`). É o caminho indicado quando a string tem senha:
+- **Variável de ambiente** (não altera nenhum arquivo e vale mais que o `appsettings.json`). É o caminho indicado quando a string tem senha. Mantenha as aspas simples: com aspas duplas, um `$` na senha seria lido como variável.
 
   ```powershell
   # PowerShell
-  $env:ConnectionStrings__BancoDeDados = "Server=localhost\SQLEXPRESS;Database=ProcessamentoTransacoes;Trusted_Connection=True;TrustServerCertificate=True"
+  $env:ConnectionStrings__BancoDeDados = 'Server=localhost\SQLEXPRESS;Database=ProcessamentoTransacoes;Trusted_Connection=True;TrustServerCertificate=True'
   ```
 
   ```bash
