@@ -13,16 +13,27 @@ public class TransacaoService : ITransacaoService
 
     private readonly IEstabelecimentoRepository _estabelecimentos;
     private readonly ITransacaoRepository _transacoes;
+    private readonly ILogger<TransacaoService> _logger;
 
-    public TransacaoService(IEstabelecimentoRepository estabelecimentos, ITransacaoRepository transacoes)
+    public TransacaoService(
+        IEstabelecimentoRepository estabelecimentos,
+        ITransacaoRepository transacoes,
+        ILogger<TransacaoService> logger)
     {
         _estabelecimentos = estabelecimentos;
         _transacoes = transacoes;
+        _logger = logger;
     }
 
     public async Task<TransacaoResponse> ProcessarAsync(
         ProcessarTransacaoRequest requisicao, CancellationToken cancelamento)
     {
+        _logger.LogInformation(
+            "Transação recebida: NSU {Nsu}, estabelecimento {Estabelecimento}, {FormaDePagamento} {Bandeira}, " +
+            "valor {Valor}, antecipada {Antecipada}",
+            requisicao.Nsu, requisicao.CodigoDoEstabelecimento, requisicao.FormaDePagamento, requisicao.Bandeira,
+            requisicao.Valor, requisicao.Antecipada);
+
         // Primeiro o que não depende do banco: valor fora da lista aceita é recusado antes de qualquer consulta.
         string formaDePagamento = Normalizar(requisicao.FormaDePagamento, FormasDePagamentoAceitas, "paymentMethod");
         string bandeira = Normalizar(requisicao.Bandeira, BandeirasAceitas, "brand");
@@ -70,6 +81,8 @@ public class TransacaoService : ITransacaoService
             // O banco recusou a linha pela regra de NSU único.
             throw new NsuDuplicadoException(nsu);
         }
+
+        RegistrarCalculo(transacao, taxa, taxaDeAntecipacao);
 
         return ParaResposta(transacao);
     }
@@ -124,6 +137,22 @@ public class TransacaoService : ITransacaoService
 
         // Único arredondamento, sempre para cima, sobre o resultado final: 1168.20 vira 1169.
         return (int)Math.Ceiling(valorLiquido);
+    }
+
+    // Deixa no log as taxas usadas e o resultado, para que a conta de cada transação possa ser conferida.
+    private void RegistrarCalculo(TransacaoProcessada transacao, decimal? taxa, decimal taxaDeAntecipacao)
+    {
+        if (taxa is null)
+        {
+            _logger.LogWarning(
+                "Sem taxa cadastrada para {Estabelecimento}, {FormaDePagamento}, {Bandeira}: valor líquido 0",
+                transacao.CodigoDoEstabelecimento, transacao.FormaDePagamento, transacao.Bandeira);
+        }
+
+        _logger.LogInformation(
+            "Transação {Id} processada: NSU {Nsu}, valor original {ValorOriginal}, taxa {Taxa}, " +
+            "taxa de antecipação {TaxaDeAntecipacao}, valor líquido {ValorLiquido}",
+            transacao.Id, transacao.Nsu, transacao.ValorOriginal, taxa, taxaDeAntecipacao, transacao.ValorLiquido);
     }
 
     // Filtro vazio ou só com espaços conta como não informado.

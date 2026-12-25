@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using ProcessamentoTransacoes.Api.Dtos;
 using ProcessamentoTransacoes.Api.Services;
 
@@ -12,7 +13,8 @@ public abstract class TestesDoService
 {
     protected TestesDoService()
     {
-        Service = new TransacaoService(Estabelecimentos, Transacoes);
+        // NullLogger: o Service registra log, mas nos testes ele não é escrito em lugar nenhum.
+        Service = new TransacaoService(Estabelecimentos, Transacoes, NullLogger<TransacaoService>.Instance);
     }
 
     protected EstabelecimentoRepositoryFalso Estabelecimentos { get; } =
