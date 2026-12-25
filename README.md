@@ -26,7 +26,7 @@ Os scripts estão na pasta `sql/` e são os do enunciado, sem alteração.
 1. Crie um banco vazio chamado `ProcessamentoTransacoes`.
 2. Nesse banco, execute `sql/01_criacao_tabelas.sql` e depois `sql/02_seed.sql`.
 
-Pelo SSMS ou Azure Data Studio: rode `CREATE DATABASE ProcessamentoTransacoes;`, abra cada arquivo, selecione o banco `ProcessamentoTransacoes` e execute.
+Pelo SSMS (ou pelo VS Code com a extensão MSSQL): rode `CREATE DATABASE ProcessamentoTransacoes;`, abra cada arquivo, selecione o banco `ProcessamentoTransacoes` e execute.
 
 Pelo `sqlcmd`, com autenticação do Windows (troque `localhost` pelo nome do seu servidor, se for outro):
 
