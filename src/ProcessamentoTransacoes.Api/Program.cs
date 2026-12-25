@@ -35,7 +35,13 @@ builder.Services
         opcoes.InvalidModelStateResponseFactory = RespostaDeValidacao.Criar;
     });
 
+// As exceções viram resposta JSON com o status certo em um único lugar, o TratadorDeErros.
+builder.Services.AddExceptionHandler<TratadorDeErros>();
+builder.Services.AddProblemDetails();
+
 var app = builder.Build();
+
+app.UseExceptionHandler();
 
 app.MapControllers();
 
