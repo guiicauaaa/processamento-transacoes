@@ -75,27 +75,33 @@ public class ValidacaoDaRequisicaoTestes
     }
 
     [Fact]
-    public void Nsu_e_codigo_do_estabelecimento_aceitam_ate_50_caracteres()
+    public void Textos_aceitam_ate_o_tamanho_da_coluna_do_banco()
     {
         ProcessarTransacaoRequest requisicao = RequisicaoValida();
         requisicao.Nsu = new string('N', 50);
         requisicao.CodigoDoEstabelecimento = new string('M', 50);
+        requisicao.FormaDePagamento = new string('F', 20); // a lista de valores aceitos é conferida no Service
+        requisicao.Bandeira = new string('B', 20);
 
         Assert.Empty(Validar(requisicao));
     }
 
     [Fact]
-    public void Nsu_e_codigo_do_estabelecimento_com_51_caracteres_sao_recusados()
+    public void Textos_com_um_caractere_a_mais_que_a_coluna_do_banco_sao_recusados()
     {
         ProcessarTransacaoRequest requisicao = RequisicaoValida();
         requisicao.Nsu = new string('N', 51);
         requisicao.CodigoDoEstabelecimento = new string('M', 51);
+        requisicao.FormaDePagamento = new string('F', 21);
+        requisicao.Bandeira = new string('B', 21);
 
         List<string> erros = Validar(requisicao);
 
-        Assert.Equal(2, erros.Count);
+        Assert.Equal(4, erros.Count);
         Assert.Contains("O campo nsu deve ter no máximo 50 caracteres.", erros);
         Assert.Contains("O campo merchantId deve ter no máximo 50 caracteres.", erros);
+        Assert.Contains("O campo paymentMethod deve ter no máximo 20 caracteres.", erros);
+        Assert.Contains("O campo brand deve ter no máximo 20 caracteres.", erros);
     }
 
     private static ProcessarTransacaoRequest RequisicaoValida()
