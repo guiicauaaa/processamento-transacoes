@@ -210,7 +210,7 @@ O código está em português. O contrato segue o enunciado, em inglês: rotas, 
 
 - **Status HTTP**: `201` (com o cabeçalho `Location`), `200`, `400`, `404`, `409` e `500`.
 - **Tratamento de erros em um lugar só**: o Service lança exceções de negócio e o `TratadorDeErros` transforma cada uma em resposta JSON. Erro inesperado vira `500` com mensagem genérica; o detalhe fica apenas no log.
-- **Sem segredos no repositório**: a string de conexão padrão usa autenticação do Windows, sem senha. Senha entra por variável de ambiente.
+- **Sem segredos no repositório**: a string de conexão padrão usa autenticação do Windows, sem senha. Senha entra por variável de ambiente, e a chave dos tokens JWT fica nos user secrets.
 - **Acesso ao banco**: consultas assíncronas, com `CancellationToken`, e sem rastreamento (`AsNoTracking`) quando só leem.
 - **Datas em UTC** na gravação e na resposta.
 
@@ -253,6 +253,40 @@ O enunciado pede que as interpretações fiquem registradas. São estas:
 11. **`value` entre aspas** (`"1180"`) é aceito, que é o padrão do ASP.NET Core. Número com casas decimais é recusado.
 12. **O NSU é gravado em `VARCHAR(50)`, como no enunciado.** Caracteres fora do alfabeto latino são convertidos pelo SQL Server e dois NSUs diferentes poderiam coincidir. Não tratei esse caso.
 13. **Taxas de 100% ou mais** não são validadas, porque o cadastro de taxas está fora do escopo. Com elas o valor líquido seria zero ou negativo.
+
+## Extra: autenticação JWT (opcional)
+
+O enunciado diz que autenticação não é necessária. Por isso ela vem **desligada** e a API funciona como descrito acima, sem token. Deixei pronta por ser o padrão das APIs com que trabalho no dia a dia.
+
+Para ligar em desenvolvimento:
+
+1. Crie um token de teste. O comando mostra o token e guarda a chave de assinatura nos user secrets da sua máquina, fora do repositório:
+
+   ```bash
+   dotnet user-jwts create --project src/ProcessamentoTransacoes.Api
+   ```
+
+2. Ligue a exigência do token e rode a API:
+
+   ```powershell
+   # PowerShell (no bash: export Autenticacao__ExigirToken=true)
+   $env:Autenticacao__ExigirToken = "true"
+   dotnet run --project src/ProcessamentoTransacoes.Api
+   ```
+
+3. Envie o token no cabeçalho `Authorization`:
+
+   ```powershell
+   # PowerShell
+   Invoke-RestMethod http://localhost:5080/transactions -Headers @{ Authorization = "Bearer SEU_TOKEN" }
+   ```
+
+   ```bash
+   # bash
+   curl http://localhost:5080/transactions -H "Authorization: Bearer SEU_TOKEN"
+   ```
+
+Com a autenticação ligada, os dois endpoints respondem `401` sem token ou com token inválido, vencido ou de outro emissor. O emissor e a audiência aceitos estão em `appsettings.Development.json`. O Swagger continua abrindo, mas não envia o token: use a linha de comando ou a requisição 12 do arquivo `.http`.
 
 ## Problemas comuns
 
