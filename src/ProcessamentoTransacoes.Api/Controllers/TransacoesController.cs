@@ -33,7 +33,7 @@ public class TransacoesController : ControllerBase
         return Created($"/transactions?nsu={Uri.EscapeDataString(resposta.Nsu)}", resposta);
     }
 
-    /// <summary>Lista as transações processadas. Os dois filtros são opcionais e podem ser usados juntos.</summary>
+    /// <summary>Lista as transações processadas. Os dois filtros são opcionais e podem ser combinados.</summary>
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<ActionResult<List<TransacaoResponse>>> ListarAsync(
