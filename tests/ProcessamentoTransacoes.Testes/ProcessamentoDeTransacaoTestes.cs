@@ -141,9 +141,10 @@ public class ProcessamentoDeTransacaoTestes : TestesDoService
     }
 
     [Fact]
-    public async Task Espacos_nas_pontas_do_nsu_e_do_codigo_do_estabelecimento_sao_descartados()
+    public async Task Espacos_nas_pontas_dos_textos_sao_descartados()
     {
-        TransacaoResponse resposta = await ProcessarAsync(Requisicao(nsu: "  NSU-0001  ", estabelecimento: " M003 "));
+        TransacaoResponse resposta = await ProcessarAsync(Requisicao(
+            nsu: "  NSU-0001  ", estabelecimento: " M003 ", formaDePagamento: " debito ", bandeira: " Visa "));
 
         Assert.Equal("NSU-0001", resposta.Nsu);
         Assert.Equal("M003", resposta.CodigoDoEstabelecimento);
